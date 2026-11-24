@@ -4,6 +4,7 @@ import { i18n } from '@/shared/i18n';
 import { formatDuration } from '@/shared/lib/time';
 
 import { pluralize } from '../../../lib/pluralize';
+import { SOURCE_TONES } from '../config/SOURCE_TONES';
 import { SourceRow } from '../types/SourceRow';
 
 export const mapSourceRows = (
@@ -13,7 +14,8 @@ export const mapSourceRows = (
 
   const max = Math.max(1, ...sources.map((source) => source.durationSec));
 
-  return sources.map((source) => ({
+  return sources.map((source, index) => ({
+    tone: SOURCE_TONES[index % SOURCE_TONES.length],
     label: source.source ?? i18n.t('stats.sources.other'),
     calls: pluralize('stats.calls', source.count),
     duration: formatDuration(source.durationSec),

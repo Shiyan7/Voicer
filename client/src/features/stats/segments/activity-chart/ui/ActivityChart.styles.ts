@@ -12,8 +12,8 @@ export const activityChartStyles = tv({
     bars: 'flex h-full items-end',
     column: 'flex h-full min-w-0 flex-1 cursor-default items-end px-[1px]',
     bar: `
-      w-full rounded-t-[3px] bg-heat-3 transition-[height,background-color]
-      duration-300 hover:bg-heat-4
+      w-full rounded-t-[3px] transition-[height,background-color,filter]
+      duration-300 hover:brightness-110
     `,
     average: `
       pointer-events-none absolute inset-x-0 border-t border-dashed
@@ -30,6 +30,12 @@ export const activityChartStyles = tv({
     tooltipText: 'text-gray-300 tabular-nums',
   },
   variants: {
+    level: {
+      1: { bar: 'bg-heat-1' },
+      2: { bar: 'bg-heat-2' },
+      3: { bar: 'bg-heat-3' },
+      4: { bar: 'bg-heat-4' },
+    },
     future: {
       true: { bar: 'opacity-40' },
     },

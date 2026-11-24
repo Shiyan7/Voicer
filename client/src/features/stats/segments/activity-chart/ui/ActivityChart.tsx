@@ -45,7 +45,10 @@ export function ActivityChart(deps: ActivityChartDeps) {
                 onMouseEnter={(event) => vm.showTooltip(bucket, event)}
               >
                 <div
-                  class={styles.bar({ future: bucket.isFuture })}
+                  class={styles.bar({
+                    future: bucket.isFuture,
+                    level: vm.barLevel(bucket),
+                  })}
                   style={{ height: vm.barHeight(bucket) }}
                 />
               </div>

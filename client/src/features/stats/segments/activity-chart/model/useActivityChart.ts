@@ -5,6 +5,7 @@ import { formatDuration } from '@/shared/lib/time';
 
 import { pluralize } from '../../../lib/pluralize';
 import { MIN_BAR_PERCENT } from '../config/MIN_BAR_PERCENT';
+import { getBarLevel } from '../lib/getBarLevel';
 import { getBucketValue } from '../lib/getBucketValue';
 import { groupByMonth } from '../lib/groupByMonth';
 import { groupByWeek } from '../lib/groupByWeek';
@@ -48,6 +49,9 @@ export const useActivityChart = (deps: ActivityChartDeps) => {
     const value = getBucketValue(bucket, metric());
     return value ? `${Math.max(MIN_BAR_PERCENT, toPercent(value))}%` : '0%';
   };
+
+  const barLevel = (bucket: ActivityBucket) =>
+    getBarLevel(getBucketValue(bucket, metric()), maxValue());
 
   const averageOffset = () => `${toPercent(average())}%`;
 
@@ -100,6 +104,7 @@ export const useActivityChart = (deps: ActivityChartDeps) => {
     periodTabs,
     metricTabs,
     barHeight,
+    barLevel,
     averageOffset,
     averageLabel,
     hasAverage,

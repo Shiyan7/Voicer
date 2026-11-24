@@ -23,13 +23,19 @@ export function Sources(deps: SourcesDeps) {
             {(row) => (
               <div class={styles.row()}>
                 <div class={styles.meta()}>
-                  <span class={styles.label()}>{row.label}</span>
+                  <span class={styles.label()}>
+                    <span class={styles.dot({ tone: row.tone })} />
+                    {row.label}
+                  </span>
                   <span class={styles.numbers()}>
                     {row.calls} · {row.duration}
                   </span>
                 </div>
                 <div class={styles.track()}>
-                  <div class={styles.bar()} style={{ width: row.share }} />
+                  <div
+                    class={styles.bar({ tone: row.tone })}
+                    style={{ width: row.share }}
+                  />
                 </div>
               </div>
             )}
