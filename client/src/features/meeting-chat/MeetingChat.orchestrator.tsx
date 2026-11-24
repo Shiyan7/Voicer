@@ -25,7 +25,7 @@ export function MeetingChatOrchestrator(deps: MeetingChatDeps) {
             <ChatPanel
               placement={placement()}
               showHint={vm.showSuggestions()}
-              canClear={vm.hasMessages() && !vm.isAnswering()}
+              canClear={vm.canClear()}
               bodyRef={vm.setBody}
               onClear={vm.clear}
               onClose={vm.close}

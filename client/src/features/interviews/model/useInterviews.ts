@@ -27,7 +27,7 @@ export function useInterviews() {
 
   const sessionsPage = () => sessionsState.data?.interviewSessionsPage;
 
-  const rows = () => mapInterviewRows(sessionsPage()?.items ?? []);
+  const rows = () => mapInterviewRows(sessionsPage()?.items);
 
   const { isLoading, isEmpty, totalCount } = useListStatus({
     isFetching: () => sessionsState.fetching,

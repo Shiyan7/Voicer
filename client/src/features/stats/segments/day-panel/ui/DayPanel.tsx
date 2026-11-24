@@ -16,7 +16,7 @@ export function DayPanel(deps: DayPanelDeps) {
     <section class={styles.root()}>
       <header class={styles.header()}>
         <h2 class={styles.title()}>{vm.title()}</h2>
-        <Show when={!vm.isLoading() && !vm.isEmpty()}>
+        <Show when={vm.hasSummary()}>
           <span class={styles.summary()}>{vm.summary()}</span>
         </Show>
       </header>

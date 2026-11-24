@@ -27,8 +27,8 @@ export function KeyPoints(deps: KeyPointsDeps) {
                 <span class={styles.bullet()} />
                 <p class={styles.text()}>
                   {point.text}
-                  <Show when={point.atMs !== null}>
-                    <Timecode ms={point.atMs ?? 0} onSeek={deps.onSeek} />
+                  <Show when={point.atMs}>
+                    {(atMs) => <Timecode ms={atMs()} onSeek={deps.onSeek} />}
                   </Show>
                 </p>
               </div>

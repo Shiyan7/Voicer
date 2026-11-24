@@ -92,8 +92,11 @@ export const useSearchResults = (deps: SearchResultsDeps) => {
     }
   });
 
+  const isActive = (index: number) => index === activeIndex();
+
   return {
     sort,
+    isActive,
     sortOptions,
     sortLabel,
     results,

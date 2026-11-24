@@ -10,7 +10,6 @@ import { Modal } from '@/shared/ui/modal';
 
 import { getOAuthButtons } from '../config/getOAuthButtons';
 import { useAuth } from '../model/useAuth';
-import { AuthMode } from '../types';
 import { authModalStyles } from './AuthModal.styles';
 
 const styles = authModalStyles();
@@ -60,10 +59,7 @@ export function AuthModal() {
         </Show>
         <div class={styles.row()}>
           <span class={styles.hint()}>
-            <Show
-              when={vm.mode() === AuthMode.LogIn}
-              fallback={i18n.t('auth.hint.log_in')}
-            >
+            <Show when={vm.isLogIn()} fallback={i18n.t('auth.hint.log_in')}>
               {i18n.t('auth.hint.sign_up')}
             </Show>
           </span>
@@ -72,10 +68,7 @@ export function AuthModal() {
             type="button"
             onClick={vm.toggleAuthMode}
           >
-            <Show
-              when={vm.mode() === AuthMode.LogIn}
-              fallback={i18n.t('labels.log_in')}
-            >
+            <Show when={vm.isLogIn()} fallback={i18n.t('labels.log_in')}>
               {i18n.t('labels.sign_up')}
             </Show>
           </button>

@@ -287,6 +287,7 @@
   },
   "stats": {
     "title": "Statistics",
+    "all_time": "All time",
     "year_total": "{{count}} · {{duration}} in {{year}}",
     "less": "Less",
     "more": "More",
@@ -307,6 +308,15 @@
       "active_days": "Days with calls",
       "avg_day": "Average per active day",
       "longest_streak": "Longest streak"
+    },
+    "activity": {
+      "title": "How often I talk",
+      "weeks": "Weeks",
+      "months": "Months",
+      "calls": "Calls",
+      "hours": "Time",
+      "avg_week": "Average {{value}} per week",
+      "avg_month": "Average {{value}} per month"
     },
     "sources": {
       "title": "Platforms",

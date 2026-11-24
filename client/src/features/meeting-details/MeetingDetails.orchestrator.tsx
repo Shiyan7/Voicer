@@ -30,7 +30,7 @@ export function MeetingDetailsOrchestrator() {
   return (
     <PageFade>
       <div class={styles.page()}>
-        <Show when={vm.search.isOpen() && vm.meeting()?.id}>
+        <Show when={vm.searchMeetingId()}>
           {(meetingId) => (
             <TranscriptSearchPanel
               meetingId={meetingId()}
@@ -107,7 +107,7 @@ export function MeetingDetailsOrchestrator() {
                         onSelect={vm.setActiveTab}
                       />
                       <Switch>
-                        <Match when={vm.activeTab() === 'recording'}>
+                        <Match when={vm.isRecordingTab()}>
                           <Recording
                             transcript={vm.transcript()}
                             isLoading={vm.isTranscriptLoading()}
@@ -119,13 +119,13 @@ export function MeetingDetailsOrchestrator() {
                             onSeek={vm.seekToMs}
                           />
                         </Match>
-                        <Match when={vm.activeTab() === 'screenshots'}>
+                        <Match when={vm.isScreenshotsTab()}>
                           <Screenshots
                             screenshots={vm.screenshots()}
                             onSeek={vm.seekToMs}
                           />
                         </Match>
-                        <Match when={vm.notesState() === 'loading'}>
+                        <Match when={vm.isNotesTabLoading()}>
                           <NotesLoading
                             title={i18n.t('meetings.notes_loading.title')}
                             description={i18n.t(
@@ -133,10 +133,10 @@ export function MeetingDetailsOrchestrator() {
                             )}
                           />
                         </Match>
-                        <Match when={vm.notesState() === 'empty'}>
+                        <Match when={vm.isNotesEmpty()}>
                           <NotesEmpty />
                         </Match>
-                        <Match when={vm.notesState() === 'content'}>
+                        <Match when={vm.isNotesTabContent()}>
                           <div class={styles.tabPanel()}>
                             <Show when={meeting().summaryStyle}>
                               {(style) => <SummaryStyleBadge style={style()} />}
@@ -160,7 +160,7 @@ export function MeetingDetailsOrchestrator() {
             </Match>
           </Switch>
         </div>
-        <Show when={vm.hasContent() && vm.meeting()?.id}>
+        <Show when={vm.chatMeetingId()}>
           {(meetingId) => (
             <MeetingChat
               meetingId={meetingId()}

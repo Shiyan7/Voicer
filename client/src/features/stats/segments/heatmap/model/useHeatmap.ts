@@ -42,23 +42,24 @@ export const useHeatmap = (deps: HeatmapDeps) => {
     });
   };
 
-  const yearTabs = () =>
-    deps.years.map((year) => ({ label: String(year), value: year }));
-
   const isDimmed = (cell: HeatCell) =>
     Boolean(deps.selectedDate) && cell.date !== deps.selectedDate;
 
-  const showTooltip = (cell: HeatCell, element: HTMLElement) =>
+  const showTooltip = (cell: HeatCell, event: MouseEvent) => {
+    const element = event.currentTarget as HTMLElement;
     setTooltip({
       text: getCellText(cell),
       left: element.offsetLeft + element.offsetWidth / 2,
       top: element.offsetTop,
     });
+  };
 
   const hideTooltip = () => setTooltip(null);
 
+  const isDisabled = (cell: HeatCell) => cell.isOutside || cell.isFuture;
+
   const select = (cell: HeatCell) => {
-    if (!cell.isOutside && !cell.isFuture) deps.onSelect(cell.date);
+    if (!isDisabled(cell)) deps.onSelect(cell.date);
   };
 
   return {
@@ -68,10 +69,10 @@ export const useHeatmap = (deps: HeatmapDeps) => {
     weekdayLabels,
     totalLabel,
     tooltip,
-    yearTabs,
     isDimmed,
     showTooltip,
     hideTooltip,
+    isDisabled,
     select,
   };
 };

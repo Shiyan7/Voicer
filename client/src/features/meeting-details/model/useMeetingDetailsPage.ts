@@ -174,8 +174,29 @@ export const useMeetingDetailsPage = () => {
 
   const goToNotesTab = () => setActiveTab('notes');
 
+  const searchMeetingId = () => (search.isOpen() ? meeting()?.id : undefined);
+
+  const chatMeetingId = () => (hasContent() ? meeting()?.id : undefined);
+
+  const isRecordingTab = () => activeTab() === 'recording';
+
+  const isScreenshotsTab = () => activeTab() === 'screenshots';
+
+  const isNotesTabLoading = () => notesState() === 'loading';
+
+  const isNotesEmpty = () => notesState() === 'empty';
+
+  const isNotesTabContent = () => notesState() === 'content';
+
   return {
     meeting,
+    searchMeetingId,
+    chatMeetingId,
+    isRecordingTab,
+    isScreenshotsTab,
+    isNotesTabLoading,
+    isNotesEmpty,
+    isNotesTabContent,
     isLoading,
     isEmpty,
     isTranscribing,

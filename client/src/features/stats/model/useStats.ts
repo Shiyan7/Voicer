@@ -4,6 +4,7 @@ import { getTimeZone } from '@/shared/lib/time';
 
 import { statsSummaryQuery } from '../api/statsSummaryQuery';
 import { statsYearQuery } from '../api/statsYearQuery';
+import { mapYearOptions } from '../lib/mapYearOptions';
 
 export const useStats = () => {
   const timeZone = getTimeZone();
@@ -21,15 +22,23 @@ export const useStats = () => {
     setSelectedDate(null);
   };
 
+  const yearOptions = () => mapYearOptions(summary.data?.statsSummary.years);
+
   const toggleDate = (date: string) =>
     setSelectedDate((current) => (current === date ? null : date));
 
+  const days = () => yearStats.data?.statsYear.days ?? [];
+
+  const sources = () => yearStats.data?.statsYear.sources ?? [];
+
   return {
+    days,
+    sources,
     year,
     summary: () => summary.data?.statsSummary,
-    yearStats: () => yearStats.data?.statsYear,
     isYearLoading: () => yearStats.fetching,
     selectedDate,
+    yearOptions,
     selectYear,
     toggleDate,
   };

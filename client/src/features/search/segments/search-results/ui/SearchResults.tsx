@@ -71,7 +71,7 @@ export function SearchResults(deps: SearchResultsDeps) {
                   {(result, index) => (
                     <SearchResultItem
                       result={result}
-                      isActive={index() === vm.activeIndex()}
+                      isActive={vm.isActive(index())}
                       onSelect={deps.onSelect}
                       onHover={() => vm.setActiveIndex(index())}
                     />

@@ -65,7 +65,7 @@ export const useMeetingsPage = () => {
       ? 'navigation:bookmark-solid'
       : 'navigation:bookmark';
 
-  const sourceOptions = () => getSourceOptions(stats()?.sources ?? []);
+  const sourceOptions = () => getSourceOptions(stats()?.sources);
 
   const showSourceFilter = () => sourceOptions().length > 1;
 

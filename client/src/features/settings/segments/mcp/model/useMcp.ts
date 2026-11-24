@@ -9,7 +9,7 @@ import { apiTokenRevokeMutation } from '../../../api/apiTokenRevokeMutation';
 import { apiTokensQuery } from '../../../api/apiTokensQuery';
 import { MCP_URL } from '../config/mcpConfig';
 import { buildConnectCommand } from '../lib/buildConnectCommand';
-import { toApiTokenView } from '../lib/toApiTokenView';
+import { mapApiTokenViews } from '../lib/mapApiTokenViews';
 
 export const useMcp = () => {
   const toasts = useToasts();
@@ -29,8 +29,7 @@ export const useMcp = () => {
 
   const mcpUrl = () => MCP_URL;
 
-  const tokens = () =>
-    (apiTokensResult.data?.apiTokens ?? []).map(toApiTokenView);
+  const tokens = () => mapApiTokenViews(apiTokensResult.data?.apiTokens);
 
   const connectCommand = () => {
     const createdToken = created();

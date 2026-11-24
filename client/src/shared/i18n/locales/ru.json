@@ -287,6 +287,7 @@
   },
   "stats": {
     "title": "Статистика",
+    "all_time": "За всё время",
     "year_total": "{{count}} · {{duration}} за {{year}}",
     "less": "Меньше",
     "more": "Больше",
@@ -307,6 +308,15 @@
       "active_days": "Дней со звонками",
       "avg_day": "В среднем за день со звонками",
       "longest_streak": "Лучшая серия"
+    },
+    "activity": {
+      "title": "Как часто я созваниваюсь",
+      "weeks": "Недели",
+      "months": "Месяцы",
+      "calls": "Звонки",
+      "hours": "Время",
+      "avg_week": "В среднем {{value}} в неделю",
+      "avg_month": "В среднем {{value}} в месяц"
     },
     "sources": {
       "title": "Платформы",

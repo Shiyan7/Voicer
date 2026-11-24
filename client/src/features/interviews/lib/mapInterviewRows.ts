@@ -8,12 +8,9 @@ import { paths } from '@/shared/router';
 import { InterviewRowData } from '../types/InterviewRowData';
 
 export const mapInterviewRows = (
-  sessions: Pick<
-    InterviewSessionOutput,
-    'id' | 'title' | 'finishedAt' | 'createdAt'
-  >[],
+  sessions?: InterviewSessionOutput[] | null,
 ): InterviewRowData[] =>
-  sessions.map((session) => ({
+  sessions?.map((session) => ({
     id: session.id,
     href: session.finishedAt
       ? paths.liveSession(session.id)
@@ -22,4 +19,4 @@ export const mapInterviewRows = (
     status: session.finishedAt ? null : i18n.t('live.unfinished'),
     dateLabel: formatRelativeTime(session.createdAt),
     dateTitle: formatShortDateTime(session.createdAt),
-  }));
+  })) ?? [];

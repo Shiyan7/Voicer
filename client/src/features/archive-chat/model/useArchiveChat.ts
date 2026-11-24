@@ -11,7 +11,7 @@ import { createChatThreadMutation } from '../api/createChatThreadMutation';
 import { deleteChatThreadMutation } from '../api/deleteChatThreadMutation';
 import { renameChatThreadMutation } from '../api/renameChatThreadMutation';
 import { setChatThreadPinnedMutation } from '../api/setChatThreadPinnedMutation';
-import { toChatThreadView } from '../lib/toChatThreadView';
+import { mapChatThreadViews } from '../lib/mapChatThreadViews';
 
 export const useArchiveChat = () => {
   const params = useParams<{ id?: string }>();
@@ -26,9 +26,7 @@ export const useArchiveChat = () => {
   const threadId = () => params.id;
 
   const threads = () =>
-    (threadsResult.data?.chatThreads ?? []).map((thread) =>
-      toChatThreadView(thread, threadId()),
-    );
+    mapChatThreadViews(threadsResult.data?.chatThreads, threadId());
 
   const isThreadsLoading = () => threadsResult.fetching && !threadsResult.data;
 

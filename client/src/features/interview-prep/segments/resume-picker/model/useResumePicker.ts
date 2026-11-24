@@ -5,6 +5,7 @@ import { MODALS } from '@/shared/lib/modal';
 
 import { deleteInterviewResumeMutation } from '../../../api/deleteInterviewResumeMutation';
 import { interviewResumesQuery } from '../../../api/interviewResumesQuery';
+import { mapResumeOptions } from '../lib/mapResumeOptions';
 import { ResumePickerDeps } from '../types/ResumePickerDeps';
 
 export function useResumePicker(deps: ResumePickerDeps) {
@@ -36,11 +37,7 @@ export function useResumePicker(deps: ResumePickerDeps) {
       toasts.show('error', i18n.t('live.prep.resume_delete.error')),
   });
 
-  const options = () =>
-    (resumesState.data?.interviewResumes ?? []).map((item) => ({
-      id: item.sessionId,
-      label: item.fileName,
-    }));
+  const options = () => mapResumeOptions(resumesState.data?.interviewResumes);
 
   const label = () => {
     const current = deps.selection;

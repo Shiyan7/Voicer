@@ -30,5 +30,7 @@ export const useDayPanel = (deps: DayPanelDeps) => {
 
   const isEmpty = () => !result.fetching && !meetings().length;
 
-  return { items, title, summary, isLoading, isEmpty };
+  const hasSummary = () => !isLoading() && !isEmpty();
+
+  return { hasSummary, items, title, summary, isLoading, isEmpty };
 };

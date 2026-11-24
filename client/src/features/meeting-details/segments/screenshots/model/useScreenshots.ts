@@ -1,8 +1,9 @@
 import { createMemo } from 'solid-js';
 
-import { GallerySlide, openGallery } from '@/shared/lib/gallery';
+import { openGallery } from '@/shared/lib/gallery';
 import { settingsRoot } from '@/shared/roots/settingsRoot';
 
+import { mapScreenshotSlides } from '../lib/mapScreenshotSlides';
 import { toEmptyHint } from '../lib/toEmptyHint';
 import { toScreenshotView } from '../lib/toScreenshotView';
 import { ScreenshotsDeps } from '../types/ScreenshotsDeps';
@@ -10,12 +11,7 @@ import { ScreenshotsDeps } from '../types/ScreenshotsDeps';
 export const useScreenshots = (deps: ScreenshotsDeps) => {
   const items = createMemo(() => deps.screenshots.map(toScreenshotView));
 
-  const slides = (): GallerySlide[] =>
-    items().map((item) => ({
-      src: item.url,
-      thumbSrc: item.thumbUrl,
-      caption: item.timeLabel,
-    }));
+  const slides = () => mapScreenshotSlides(items());
 
   const open = (index: number) => openGallery(slides(), index);
 

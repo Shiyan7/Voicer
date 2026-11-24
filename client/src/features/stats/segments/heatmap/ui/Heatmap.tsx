@@ -1,7 +1,6 @@
 import { For, Show } from 'solid-js';
 
 import { i18n } from '@/shared/i18n';
-import { Tabs } from '@/shared/ui/tabs';
 
 import { HEAT_LEVELS } from '../config/heatmapConfig';
 import { useHeatmap } from '../model/useHeatmap';
@@ -18,12 +17,6 @@ export function Heatmap(deps: HeatmapDeps) {
     <section class={styles.root()}>
       <header class={styles.header()}>
         <h2 class={styles.title()}>{vm.totalLabel()}</h2>
-        <Tabs
-          size="sm"
-          tabs={vm.yearTabs()}
-          activeTab={deps.year}
-          onSelect={deps.onYearChange}
-        />
       </header>
       <div class={styles.body()}>
         <div class={styles.weekdays()}>
@@ -61,10 +54,8 @@ export function Heatmap(deps: HeatmapDeps) {
                         })}
                         type="button"
                         aria-label={cell.date}
-                        aria-disabled={cell.isOutside || cell.isFuture}
-                        onMouseEnter={(event) =>
-                          vm.showTooltip(cell, event.currentTarget)
-                        }
+                        aria-disabled={vm.isDisabled(cell)}
+                        onMouseEnter={(event) => vm.showTooltip(cell, event)}
                         onClick={() => vm.select(cell)}
                       />
                     )}

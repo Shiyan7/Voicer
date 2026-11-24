@@ -13,6 +13,7 @@ import {
   VOLUME_SNAP_RANGE,
   VOLUME_STEP,
 } from '../config/playerConfig';
+import { mapPresetTabs } from '../lib/mapPresetTabs';
 import { AudioSettingsProps } from '../types/AudioSettingsProps';
 import { audioSettingsStyles } from './AudioSettings.styles';
 
@@ -24,11 +25,7 @@ const snapVolume = (percent: number) =>
     : percent;
 
 export function AudioSettings(props: AudioSettingsProps) {
-  const presetTabs = () =>
-    AUDIO_PRESETS.map((preset) => ({
-      value: preset,
-      label: i18n.t(`player.preset_${preset}`),
-    }));
+  const presetTabs = () => mapPresetTabs(AUDIO_PRESETS);
 
   const isBoosted = () => props.volume !== VOLUME_DEFAULT;
 

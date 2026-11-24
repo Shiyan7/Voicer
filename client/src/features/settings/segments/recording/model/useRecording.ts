@@ -1,8 +1,7 @@
 import { settingsRoot } from '@/shared/roots/settingsRoot';
-import { Tab } from '@/shared/ui/tabs';
 
 import { SCREENSHOT_INTERVALS_SEC } from '../config/SCREENSHOT_INTERVALS_SEC';
-import { toIntervalLabel } from '../lib/toIntervalLabel';
+import { mapIntervalTabs } from '../lib/mapIntervalTabs';
 
 export const useRecording = () => {
   const autoRecord = () => settingsRoot.autoRecord;
@@ -11,11 +10,8 @@ export const useRecording = () => {
     settingsRoot.toggleAutoRecord();
   };
 
-  const screenshotIntervalTabs = (): Tab<number>[] =>
-    SCREENSHOT_INTERVALS_SEC.map((seconds) => ({
-      label: toIntervalLabel(seconds),
-      value: seconds,
-    }));
+  const screenshotIntervalTabs = () =>
+    mapIntervalTabs(SCREENSHOT_INTERVALS_SEC);
 
   const screenshotInterval = () => settingsRoot.screenshotIntervalSec;
 

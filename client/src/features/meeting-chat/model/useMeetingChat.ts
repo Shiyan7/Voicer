@@ -63,8 +63,11 @@ export const useMeetingChat = (deps: MeetingChatDeps) => {
   const isSuggestionsLoading = () =>
     suggestionsResult.fetching && !suggestionsResult.data;
 
+  const canClear = () => chat.hasMessages() && !chat.isAnswering();
+
   return {
     setBoundary,
+    canClear,
     fabPoint: fab.point,
     isFabDragging: fab.isDragging,
     fabHandlers: fab.handlers,

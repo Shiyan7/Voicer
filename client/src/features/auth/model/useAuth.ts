@@ -64,8 +64,11 @@ export const useAuth = () => {
     closeModal(MODALS.AUTH);
   };
 
+  const isLogIn = () => mode() === AuthMode.LogIn;
+
   return {
     mode,
+    isLogIn,
     authForm,
     modalTitle,
     buttonText,
