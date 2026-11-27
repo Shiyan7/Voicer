@@ -11,7 +11,9 @@ export interface ChatFeedProps {
   isAnswering: boolean;
   thinkingLabel: string;
   isCopied: (id: string) => boolean;
+  canRetry: (id: string) => boolean;
   renderTime: (time: MarkdownTime) => JSX.Element;
   onCopy: (message: ChatMessageView) => void;
   onAsk: (question: string) => void;
+  onRetry: () => void;
 }

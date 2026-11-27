@@ -91,6 +91,8 @@ export const useMeetingChat = (deps: MeetingChatDeps) => {
     ask: chat.ask,
     submit: chat.submit,
     clear: chat.clear,
+    retry: chat.retry,
+    canRetry: chat.canRetry,
     seek: deps.onSeek,
     setBody: chat.setBody,
     setInput: chat.setInput,

@@ -10,7 +10,13 @@ export const chatMessageStyles = tv({
       flex flex-col gap-2 text-[15px] leading-relaxed
       text-gray-900
     `,
+    failedRow: 'flex items-center gap-3',
     failed: 'text-[14px] text-critical',
+    retry: `
+      flex h-8 items-center gap-1.5 rounded-full border border-gray-200 px-3
+      text-[14px] text-gray-700 transition-colors
+      hover:bg-gray-100 hover:text-gray-900
+    `,
     actions: 'flex items-center gap-1',
     action: `
       flex size-8 items-center justify-center rounded-full text-gray-500

@@ -13,8 +13,10 @@ export function ChatFeed(props: ChatFeedProps) {
           <ChatMessage
             message={message()}
             isCopied={props.isCopied(message().id)}
+            canRetry={props.canRetry(message().id)}
             renderTime={props.renderTime}
             onCopy={props.onCopy}
+            onRetry={props.onRetry}
           />
         )}
       </Index>

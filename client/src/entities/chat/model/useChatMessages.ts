@@ -15,6 +15,7 @@ import { chatAskMutation } from '../api/chatAskMutation';
 import { chatClearMutation } from '../api/chatClearMutation';
 import { chatMessagesQuery } from '../api/chatMessagesQuery';
 import { chatMessageSubscription } from '../api/chatMessageSubscription';
+import { chatRetryMutation } from '../api/chatRetryMutation';
 import { PENDING_MESSAGE_ID } from '../config/chatConfig';
 import { mergeMessages } from '../lib/mergeMessages';
 import { snapshotMessages } from '../lib/snapshotMessages';
@@ -43,6 +44,7 @@ export const useChatMessages = (deps: ChatMessagesDeps) => {
   });
   const [, askMutation] = chatAskMutation();
   const [, clearMutation] = chatClearMutation();
+  const [, retryMutation] = chatRetryMutation();
 
   const addMessages = (incoming: ChatMessageOutput[]) =>
     setMessages((current) =>
@@ -142,6 +144,17 @@ export const useChatMessages = (deps: ChatMessagesDeps) => {
 
   const submit = () => void ask(draft());
 
+  const retry = async () => {
+    const threadId = deps.threadId();
+    const failed = messages().at(-1);
+    if (!threadId || !failed || isAnswering()) return;
+    addMessages([{ ...failed, isFailed: false, isStreaming: true }]);
+    const response = await retryMutation({ threadId });
+    if (!response.error) return;
+    addMessages([failed]);
+    toasts.show('error', i18n.t('chat.retry_error'));
+  };
+
   const clear = async () => {
     const threadId = deps.threadId();
     if (!threadId || isAnswering()) return;
@@ -154,6 +167,11 @@ export const useChatMessages = (deps: ChatMessagesDeps) => {
   };
 
   const lastMessage = () => shownMessages().at(-1);
+
+  const canRetry = (id: string) => {
+    const last = lastMessage();
+    return last?.id === id && last.isFailed && !isAnswering();
+  };
 
   const followUps = () => {
     const last = lastMessage();
@@ -192,6 +210,8 @@ export const useChatMessages = (deps: ChatMessagesDeps) => {
     submit,
     canSend,
     clear,
+    retry,
+    canRetry,
     messages: chatMessages,
     questionCount,
     hasMessages,

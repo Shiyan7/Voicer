@@ -22,7 +22,19 @@ export function ChatMessage(props: ChatMessageProps) {
       <div class={styles.assistant({ live: props.message.isLive })}>
         <Markdown blocks={props.message.blocks} renderTime={props.renderTime} />
         <Show when={props.message.isFailed}>
-          <p class={styles.failed()}>{i18n.t('chat.failed')}</p>
+          <div class={styles.failedRow()}>
+            <p class={styles.failed()}>{i18n.t('chat.failed')}</p>
+            <Show when={props.canRetry}>
+              <button
+                class={styles.retry()}
+                type="button"
+                onClick={() => props.onRetry()}
+              >
+                <Icon size={16} name="common:arrow-path" />
+                {i18n.t('chat.retry')}
+              </button>
+            </Show>
+          </div>
         </Show>
         <Show when={!props.message.isStreaming && !props.message.isFailed}>
           <div class={styles.actions()}>

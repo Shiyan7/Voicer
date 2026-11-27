@@ -26,6 +26,7 @@ import { ChatThreadsService } from './threads/chat-threads.service';
 const MAX_QUESTION_LENGTH = 2000;
 const MAX_HISTORY_MESSAGES = 20;
 const BUSY_MESSAGE = 'Дождитесь окончания ответа';
+const RETRY_UNAVAILABLE_MESSAGE = 'Нечего повторять';
 
 const chatMessageTopic = (threadId: string): string =>
   topic('chatMessage', threadId);
@@ -94,16 +95,28 @@ export class ChatService implements OnApplicationBootstrap {
     );
     await this.threads.markAsked(thread, text);
 
-    const controller = new AbortController();
-    this.answering.set(threadId, controller);
-    void this.answer(
+    this.startAnswer(
       thread,
       [...history, { role: 'user', text }],
       assistantMessage,
-      controller.signal,
-    ).catch((error: unknown) => this.logFailure(threadId, error));
-
+    );
     return toChatMessageOutput(userMessage);
+  }
+
+  async retry(userId: string, threadId: string): Promise<boolean> {
+    const thread = await this.threads.findOwned(userId, threadId);
+    if (this.answering.has(threadId)) {
+      throw new BadRequestException(BUSY_MESSAGE);
+    }
+
+    const failedMessage = await this.findRetryableMessage(threadId);
+    failedMessage.isFailed = false;
+    failedMessage.content = '';
+    failedMessage.followUps = [];
+    await this.messagesRepository.save(failedMessage);
+
+    this.startAnswer(thread, await this.getHistory(threadId), failedMessage);
+    return true;
   }
 
   async clear(userId: string, threadId: string): Promise<boolean> {
@@ -126,6 +139,31 @@ export class ChatService implements OnApplicationBootstrap {
     return this.pubSub.asyncIterableIterator<ChatMessagePayload>(
       chatMessageTopic(threadId),
     );
+  }
+
+  private startAnswer(
+    thread: ChatThreadEntity,
+    turns: LlmTurn[],
+    message: ChatMessageEntity,
+  ): void {
+    const controller = new AbortController();
+    this.answering.set(thread.id, controller);
+    void this.answer(thread, turns, message, controller.signal).catch(
+      (error: unknown) => this.logFailure(thread.id, error),
+    );
+  }
+
+  private async findRetryableMessage(
+    threadId: string,
+  ): Promise<ChatMessageEntity> {
+    const lastMessage = await this.messagesRepository.findOne({
+      where: { threadId },
+      order: { createdAt: 'DESC' },
+    });
+    if (lastMessage?.role !== ChatRole.ASSISTANT || !lastMessage.isFailed) {
+      throw new BadRequestException(RETRY_UNAVAILABLE_MESSAGE);
+    }
+    return lastMessage;
   }
 
   private async answer(

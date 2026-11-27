@@ -242,6 +242,7 @@ export type Mutation = {
   apiTokenRevoke: Scalars['Boolean']['output'];
   chatAsk: ChatMessageOutput;
   chatClear: Scalars['Boolean']['output'];
+  chatRetry: Scalars['Boolean']['output'];
   createChatThread: ChatThreadOutput;
   createInterviewSession: InterviewSessionOutput;
   deleteChatThread: Scalars['Boolean']['output'];
@@ -279,6 +280,10 @@ export type MutationChatAskArgs = {
 };
 
 export type MutationChatClearArgs = {
+  threadId: Scalars['ID']['input'];
+};
+
+export type MutationChatRetryArgs = {
   threadId: Scalars['ID']['input'];
 };
 

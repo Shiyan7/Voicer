@@ -7,6 +7,8 @@ import { ChatMessageView } from './ChatMessageView';
 export interface ChatMessageProps {
   message: ChatMessageView;
   isCopied: boolean;
+  canRetry: boolean;
   renderTime: (time: MarkdownTime) => JSX.Element;
   onCopy: (message: ChatMessageView) => void;
+  onRetry: () => void;
 }

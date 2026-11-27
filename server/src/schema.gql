@@ -212,6 +212,7 @@ type Mutation {
   apiTokenRevoke(id: ID!): Boolean!
   chatAsk(question: String!, threadId: ID!): ChatMessageOutput!
   chatClear(threadId: ID!): Boolean!
+  chatRetry(threadId: ID!): Boolean!
   createChatThread: ChatThreadOutput!
   createInterviewSession(language: InterviewLanguage! = RU, resume: Upload, resumeSessionId: ID, vacancy: String!): InterviewSessionOutput!
   deleteChatThread(threadId: ID!): Boolean!

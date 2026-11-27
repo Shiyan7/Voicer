@@ -37,9 +37,11 @@ export function Conversation(deps: ConversationDeps) {
                 isAnswering={vm.isAnswering()}
                 thinkingLabel={i18n.t('chat.searching')}
                 isCopied={vm.isCopied}
+                canRetry={vm.canRetry}
                 renderTime={renderTime}
                 onCopy={vm.copyMessage}
                 onAsk={vm.ask}
+                onRetry={vm.retry}
               />
             </Show>
           </div>

@@ -21,6 +21,8 @@ export const useConversation = (deps: ConversationDeps) => {
     draft: chat.draft,
     setDraft: chat.setDraft,
     ask: chat.ask,
+    retry: chat.retry,
+    canRetry: chat.canRetry,
     isEmpty,
     isLoading: chat.isLoading,
     canSend: chat.canSend,

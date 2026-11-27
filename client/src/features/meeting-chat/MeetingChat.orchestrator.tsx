@@ -56,11 +56,13 @@ export function MeetingChatOrchestrator(deps: MeetingChatDeps) {
                 isAnswering={vm.isAnswering()}
                 thinkingLabel={i18n.t('chat.thinking')}
                 isCopied={vm.isCopied}
+                canRetry={vm.canRetry}
                 renderTime={(time) => (
                   <Timecode ms={time.ms} onSeek={vm.seek} />
                 )}
                 onCopy={vm.copyMessage}
                 onAsk={vm.ask}
+                onRetry={vm.retry}
               />
             </ChatPanel>
           )}

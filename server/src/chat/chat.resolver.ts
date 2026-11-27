@@ -33,6 +33,14 @@ export class ChatResolver {
   }
 
   @Mutation(() => Boolean)
+  chatRetry(
+    @CurrentUser() user: UserEntity,
+    @Args('threadId', { type: () => ID }) threadId: string,
+  ): Promise<boolean> {
+    return this.chatService.retry(user.id, threadId);
+  }
+
+  @Mutation(() => Boolean)
   chatClear(
     @CurrentUser() user: UserEntity,
     @Args('threadId', { type: () => ID }) threadId: string,

@@ -29,6 +29,8 @@ export const useChatSession = (deps: ChatSessionDeps) => {
     ask: chat.ask,
     submit: chat.submit,
     clear: chat.clear,
+    retry: chat.retry,
+    canRetry: chat.canRetry,
     copyMessage: copy.copyMessage,
     isCopied: copy.isCopied,
     setBody: scroll.setBody,
