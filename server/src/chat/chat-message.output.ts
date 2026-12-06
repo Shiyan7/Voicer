@@ -27,5 +27,8 @@ export class ChatMessageOutput {
   isFailed: boolean;
 
   @Field()
+  isViewingScreen: boolean;
+
+  @Field()
   createdAt: Date;
 }

@@ -3,7 +3,10 @@ import { GeminiService } from '../../gemini/gemini.service';
 import { LlmTool } from '../../llm/llm-tool';
 import { MeetingContentService } from '../../meetings/meeting-content.service';
 import { MeetingScreenshotsService } from '../../meetings/meeting-screenshots.service';
-import { ChatAnswerRequest } from '../answer/chat-answer-request';
+import {
+  ChatAnswerRequest,
+  ScreenViewHandler,
+} from '../answer/chat-answer-request';
 import { ChatReply } from '../answer/chat-reply';
 import { ChatResponder } from '../answer/chat-responder';
 import { snapMeetingCitations } from '../answer/meeting-citations';
@@ -27,6 +30,7 @@ export class MeetingChatResponder implements ChatResponder {
     turns,
     signal,
     onPartial,
+    onScreenView,
   }: ChatAnswerRequest): Promise<ChatReply> {
     const { meetingId, userId } = thread;
     if (!meetingId) {
@@ -39,7 +43,10 @@ export class MeetingChatResponder implements ChatResponder {
       buildMeetingChatInstruction(context),
       turns,
       (partial) => onPartial(parseAnswer(partial, formatCitations).content),
-      { signal, tools: this.buildTools(userId, meetingId, context) },
+      {
+        signal,
+        tools: this.buildTools(userId, meetingId, context, onScreenView),
+      },
     );
     return parseAnswer(text, formatCitations);
   }
@@ -48,13 +55,15 @@ export class MeetingChatResponder implements ChatResponder {
     userId: string,
     meetingId: string,
     context: MeetingChatContext,
+    onScreenView: ScreenViewHandler,
   ): LlmTool[] {
     if (!context.screenshotOffsetsMs.length) return [];
 
     return [
-      createViewScreenshotsTool((offsetsMs) =>
-        this.screenshots.readNearest(userId, meetingId, offsetsMs),
-      ),
+      createViewScreenshotsTool(async (offsetsMs) => {
+        await onScreenView();
+        return this.screenshots.readNearest(userId, meetingId, offsetsMs);
+      }),
     ];
   }
 

@@ -187,6 +187,13 @@ export const useChatMessages = (deps: ChatMessagesDeps) => {
     );
   };
 
+  const isViewingScreen = () => {
+    const last = lastMessage();
+    return (
+      isThinking() && last?.role === ChatRole.Assistant && last.isViewingScreen
+    );
+  };
+
   const questionCount = () =>
     messages().filter((message) => message.role === ChatRole.User).length;
 
@@ -218,6 +225,7 @@ export const useChatMessages = (deps: ChatMessagesDeps) => {
     isLoading,
     followUps,
     isThinking,
+    isViewingScreen,
     isAnswering,
   };
 };

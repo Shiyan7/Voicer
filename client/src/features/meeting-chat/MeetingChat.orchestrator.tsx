@@ -54,7 +54,7 @@ export function MeetingChatOrchestrator(deps: MeetingChatDeps) {
                 followUps={vm.followUps()}
                 isThinking={vm.isThinking()}
                 isAnswering={vm.isAnswering()}
-                thinkingLabel={i18n.t('chat.thinking')}
+                thinkingLabel={vm.thinkingLabel()}
                 isCopied={vm.isCopied}
                 canRetry={vm.canRetry}
                 renderTime={(time) => (

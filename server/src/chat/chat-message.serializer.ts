@@ -4,6 +4,7 @@ import { ChatMessageOutput } from './chat-message.output';
 export function toChatMessageOutput(
   message: ChatMessageEntity,
   isStreaming = false,
+  isViewingScreen = false,
 ): ChatMessageOutput {
   return {
     id: message.id,
@@ -13,6 +14,7 @@ export function toChatMessageOutput(
     followUps: message.followUps,
     isStreaming,
     isFailed: message.isFailed,
+    isViewingScreen,
     createdAt: message.createdAt,
   };
 }

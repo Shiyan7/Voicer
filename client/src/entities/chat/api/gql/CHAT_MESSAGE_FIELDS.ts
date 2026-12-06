@@ -6,5 +6,6 @@ export const CHAT_MESSAGE_FIELDS = `
   followUps
   isStreaming
   isFailed
+  isViewingScreen
   createdAt
 `;

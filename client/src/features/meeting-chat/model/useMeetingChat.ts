@@ -6,6 +6,7 @@ import { useKeydown } from '@/shared/lib/dom';
 import { meetingChatSuggestionsQuery } from '../api/meetingChatSuggestionsQuery';
 import { meetingChatThreadQuery } from '../api/meetingChatThreadQuery';
 import { getPanelPlacement } from '../lib/getPanelPlacement';
+import { toThinkingLabel } from '../lib/toThinkingLabel';
 import { MeetingChatDeps } from '../types/MeetingChatDeps';
 import { useDraggableFab } from './useDraggableFab';
 
@@ -53,7 +54,10 @@ export const useMeetingChat = (deps: MeetingChatDeps) => {
     return getPanelPlacement(point, bounds);
   };
 
-  const showSuggestions = () => !chat.hasMessages();
+  const hasSuggestions = () =>
+    isSuggestionsLoading() || suggestedQuestions().length > 0;
+
+  const showSuggestions = () => !chat.hasMessages() && hasSuggestions();
 
   const showAnsweringBadge = () => chat.isAnswering() && !isOpen();
 
@@ -62,6 +66,8 @@ export const useMeetingChat = (deps: MeetingChatDeps) => {
 
   const isSuggestionsLoading = () =>
     suggestionsResult.fetching && !suggestionsResult.data;
+
+  const thinkingLabel = () => toThinkingLabel(chat.isViewingScreen());
 
   const canClear = () => chat.hasMessages() && !chat.isAnswering();
 
@@ -81,6 +87,7 @@ export const useMeetingChat = (deps: MeetingChatDeps) => {
     showSuggestions,
     followUps: chat.followUps,
     isThinking: chat.isThinking,
+    thinkingLabel,
     isAnswering: chat.isAnswering,
     showAnsweringBadge,
     draft: chat.draft,
