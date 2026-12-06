@@ -1,8 +1,6 @@
 import { formatTranscript } from '../../transcription/format-transcript';
+import { QUESTIONS_RULE } from '../../summarization/prompts/questions-rule';
 import { TranscribedSegment } from '../../transcription/transcription.types';
-
-const QUESTIONS_RULE =
-  'questions — 4 or 5 short questions (max 7 words each) a participant would want to ask an assistant about THIS meeting, in the transcript language. Make them specific to the topics, decisions and people in the transcript (e.g. «Почему решили отложить релиз?», «Сколько стоит подписка в итоге?»), never generic ones like «Кратко перескажи встречу». The person asking took part in the meeting, so phrase them in first person where natural (e.g. «Как я ответил про Tree Shaking?», «Какие у меня шансы на оффер?»). Mix factual questions with ones asking for assessment or advice.';
 
 export const QUESTIONS_RESPONSE_SCHEMA = {
   type: 'object',

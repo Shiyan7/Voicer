@@ -14,6 +14,15 @@ export const useMeetingChat = (deps: MeetingChatDeps) => {
   const [hasOpened, setHasOpened] = createSignal(false);
   const [boundary, setBoundary] = createSignal<HTMLElement>();
 
+  const meetingVariables = () => ({ meetingId: deps.meetingId });
+
+  const [threadResult] = meetingChatThreadQuery(meetingVariables, {
+    pause: () => !hasOpened(),
+  });
+  const [suggestionsResult] = meetingChatSuggestionsQuery(meetingVariables, {
+    pause: () => !isOpen(),
+  });
+
   const open = () => {
     setHasOpened(true);
     setIsOpen(true);
@@ -22,15 +31,6 @@ export const useMeetingChat = (deps: MeetingChatDeps) => {
   const close = () => setIsOpen(false);
 
   const toggle = () => (isOpen() ? close() : open());
-
-  const meetingVariables = () => ({ meetingId: deps.meetingId });
-
-  const [threadResult] = meetingChatThreadQuery(meetingVariables, {
-    pause: () => !hasOpened(),
-  });
-  const [suggestionsResult] = meetingChatSuggestionsQuery(meetingVariables, {
-    pause: () => !hasOpened(),
-  });
 
   const threadId = () => threadResult.data?.meetingChatThread.id;
 

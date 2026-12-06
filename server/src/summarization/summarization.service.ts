@@ -32,6 +32,7 @@ export class SummarizationService {
       title: (parsed.title ?? '').trim(),
       keyPoints: parsed.keyPoints ?? [],
       actionItems: parsed.actionItems ?? [],
+      questions: parsed.questions ?? [],
     };
   }
 

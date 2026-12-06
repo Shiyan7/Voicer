@@ -38,6 +38,6 @@ import { MeetingProcessingService } from './meeting-processing.service';
     MeetingScreenshotsService,
     MeetingScreenshotsResolver,
   ],
-  exports: [MeetingsService, MeetingContentService],
+  exports: [MeetingsService, MeetingContentService, MeetingScreenshotsService],
 })
 export class MeetingsModule {}

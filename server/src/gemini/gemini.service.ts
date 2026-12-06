@@ -1,22 +1,21 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiError, Content, GoogleGenAI } from '@google/genai';
+import {
+  Content,
+  FunctionCall,
+  GenerateContentConfig,
+  GoogleGenAI,
+  Part,
+  ThinkingLevel,
+} from '@google/genai';
+import { LlmTool } from '../llm/llm-tool';
 import { LlmTurn } from '../llm/llm-turn';
 import { GeminiStreamOptions } from './gemini-stream-options';
 
-const FREE_TIER_MODELS = [
-  'gemini-3.6-flash',
-  'gemini-3.5-flash',
-  'gemini-3-flash-preview',
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-];
-
-const RETRYABLE_STATUSES = [404, 429, 503];
+const MODEL = 'gemini-3-flash-preview';
 
 @Injectable()
 export class GeminiService {
-  private readonly logger = new Logger(GeminiService.name);
   private readonly ai: GoogleGenAI;
 
   constructor(configService: ConfigService) {
@@ -28,101 +27,106 @@ export class GeminiService {
   async generateJson<T>(
     contents: string,
     schema: object,
-    isUsable: (result: T) => boolean,
+    isUsable: (parsed: T) => boolean,
+    thinkingLevel?: ThinkingLevel,
   ): Promise<T> {
-    for (const model of FREE_TIER_MODELS) {
-      const result = await this.tryJson<T>(model, contents, schema);
-      if (result && isUsable(result)) {
-        this.logger.log(`Generated with ${model}`);
-        return result;
-      }
-    }
-
-    throw new Error('All Gemini models failed or returned empty output');
+    const response = await this.ai.models.generateContent({
+      model: MODEL,
+      contents,
+      config: {
+        responseMimeType: 'application/json',
+        responseJsonSchema: schema,
+        ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }),
+      },
+    });
+    const parsed = JSON.parse(response.text || '{}') as T;
+    if (!isUsable(parsed)) throw new Error('Gemini returned empty output');
+    return parsed;
   }
 
   async streamText(
     systemInstruction: string,
     turns: LlmTurn[],
     onText: (text: string) => Promise<void>,
-    options: GeminiStreamOptions = {},
+    { signal, thinkingLevel, tools = [] }: GeminiStreamOptions = {},
   ): Promise<string> {
     const contents = turns.map(this.toContent);
+    const config: GenerateContentConfig = {
+      systemInstruction,
+      abortSignal: signal,
+      ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }),
+      ...(tools.length && {
+        tools: [{ functionDeclarations: tools.map(this.toDeclaration) }],
+      }),
+    };
 
-    for (const model of FREE_TIER_MODELS) {
-      const text = await this.tryStream(
-        model,
-        systemInstruction,
-        contents,
-        onText,
-        options,
-      );
-      if (text) {
-        this.logger.log(`Streamed with ${model}`);
-        return text;
-      }
-    }
-
-    throw new Error('All Gemini models failed or returned empty output');
-  }
-
-  private async tryJson<T>(
-    model: string,
-    contents: string,
-    schema: object,
-  ): Promise<T | null> {
-    try {
-      const response = await this.ai.models.generateContent({
-        model,
-        contents,
-        config: {
-          responseMimeType: 'application/json',
-          responseJsonSchema: schema,
-        },
-      });
-      const blockReason = response.promptFeedback?.blockReason;
-      if (blockReason) {
-        this.logger.warn(`${model} blocked the prompt (${blockReason})`);
-        return null;
-      }
-      return JSON.parse(response.text || '{}') as T;
-    } catch (error) {
-      if (!this.isRetryable(error)) throw error;
-      this.logger.warn(`${model} unavailable (${this.statusOf(error)})`);
-      return null;
-    }
-  }
-
-  private async tryStream(
-    model: string,
-    systemInstruction: string,
-    contents: Content[],
-    onText: (text: string) => Promise<void>,
-    { signal, thinkingLevel }: GeminiStreamOptions,
-  ): Promise<string | null> {
     let text = '';
-
-    try {
-      const stream = await this.ai.models.generateContentStream({
-        model,
-        contents,
-        config: {
-          systemInstruction,
-          abortSignal: signal,
-          ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }),
-        },
-      });
-      for await (const chunk of stream) {
-        if (!chunk.text) continue;
-        text += chunk.text;
+    for (;;) {
+      const parts = await this.stream(contents, config, async (delta) => {
+        text += delta;
         await onText(text);
-      }
-      return text;
-    } catch (error) {
-      if (text || !this.isRetryable(error)) throw error;
-      this.logger.warn(`${model} unavailable (${this.statusOf(error)})`);
-      return null;
+      });
+      const calls = parts.flatMap((part) => part.functionCall ?? []);
+      if (!calls.length) break;
+
+      contents.push({ role: 'model', parts });
+      contents.push({ role: 'user', parts: await this.runTools(calls, tools) });
     }
+
+    if (!text) throw new Error('Gemini returned empty output');
+    return text;
+  }
+
+  private async stream(
+    contents: Content[],
+    config: GenerateContentConfig,
+    onDelta: (delta: string) => Promise<void>,
+  ): Promise<Part[]> {
+    const stream = await this.ai.models.generateContentStream({
+      model: MODEL,
+      contents,
+      config,
+    });
+
+    const parts: Part[] = [];
+    for await (const chunk of stream) {
+      const chunkParts = chunk.candidates?.[0]?.content?.parts ?? [];
+      parts.push(...chunkParts);
+      const delta = chunkParts
+        .filter((part) => part.text && !part.thought)
+        .map((part) => part.text)
+        .join('');
+      if (delta) await onDelta(delta);
+    }
+    return parts;
+  }
+
+  private runTools(calls: FunctionCall[], tools: LlmTool[]): Promise<Part[]> {
+    return Promise.all(
+      calls.map(async ({ id, name, args }) => {
+        const tool = tools.find((candidate) => candidate.name === name);
+        const toolResult = tool
+          ? await tool.run(args ?? {})
+          : { output: { error: `Unknown tool ${name}` } };
+
+        return {
+          functionResponse: {
+            id,
+            name,
+            response: toolResult.output,
+            parts: toolResult.images?.map((image) => ({ inlineData: image })),
+          },
+        };
+      }),
+    );
+  }
+
+  private toDeclaration(tool: LlmTool) {
+    return {
+      name: tool.name,
+      description: tool.description,
+      parametersJsonSchema: tool.parameters,
+    };
   }
 
   private toContent(turn: LlmTurn): Content {
@@ -130,16 +134,5 @@ export class GeminiService {
       inlineData: image,
     }));
     return { role: turn.role, parts: [...images, { text: turn.text }] };
-  }
-
-  private isRetryable(error: unknown): boolean {
-    return (
-      error instanceof SyntaxError ||
-      (error instanceof ApiError && RETRYABLE_STATUSES.includes(error.status))
-    );
-  }
-
-  private statusOf(error: unknown): string {
-    return error instanceof ApiError ? String(error.status) : 'invalid JSON';
   }
 }
