@@ -1,6 +1,10 @@
 import { formatTranscript } from '../../transcription/format-transcript';
 import { TranscribedSegment } from '../../transcription/transcription.types';
 import {
+  MAX_SCREENSHOTS_PER_CALL,
+  VIEW_SCREENSHOTS_TOOL,
+} from '../meeting/view-screenshots.tool';
+import {
   ANSWER_STYLE_RULES,
   FORMAT_RULE,
   followUpsRule,
@@ -13,10 +17,21 @@ export interface MeetingChatContext {
   segments: TranscribedSegment[];
   keyPoints: string[];
   actionItems: string[];
+  screenshotOffsetsMs: number[];
 }
 
 const formatList = (lines: string[]): string =>
   lines.length ? lines.map((line) => `- ${line}`).join('\n') : '(none)';
+
+const screenRule = (offsetsMs: number[]): string[] =>
+  offsetsMs.length
+    ? [
+        `SCREEN: the app took screenshots of the screen during the meeting at these moments (ms from start): ${offsetsMs.join(', ')}.`,
+        `Answer from the transcript first. Call ${VIEW_SCREENSHOTS_TOOL} only when the answer needs a detail that was shown on screen and is missing from the transcript — slide content, code, documents, UI, tables, numbers — typically when a nearby transcript line points at the screen («смотри», «вот здесь», «на экране», «видишь»). Pass the moments closest to the relevant transcript lines (at most ${MAX_SCREENSHOTS_PER_CALL} per call). If the transcript already answers the question, do not call it.`,
+        'Use what you saw as part of the meeting context. Never mention tools or how you looked at the screen; just answer. Cite transcript startMs as usual.',
+        '',
+      ]
+    : [];
 
 export function buildMeetingChatInstruction(
   context: MeetingChatContext,
@@ -35,6 +50,7 @@ export function buildMeetingChatInstruction(
     '',
     followUpsRule('this meeting'),
     '',
+    ...screenRule(context.screenshotOffsetsMs),
     `Meeting title: ${context.title ?? '(untitled)'}`,
     '',
     'Key points:',

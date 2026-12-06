@@ -1,6 +1,7 @@
 import { formatTranscript } from '../../transcription/format-transcript';
 import { TranscribedSegment } from '../../transcription/transcription.types';
 import { SummaryStyle } from '../summary-style.enum';
+import { QUESTIONS_RULE } from './questions-rule';
 import { SUMMARY_STYLE_INSTRUCTIONS } from './summary-style-instructions';
 
 export const SUMMARY_RESPONSE_SCHEMA = {
@@ -32,8 +33,9 @@ export const SUMMARY_RESPONSE_SCHEMA = {
         additionalProperties: false,
       },
     },
+    questions: { type: 'array', items: { type: 'string' } },
   },
-  required: ['title', 'keyPoints', 'actionItems'],
+  required: ['title', 'keyPoints', 'actionItems', 'questions'],
   additionalProperties: false,
 };
 
@@ -72,7 +74,7 @@ export function buildSummarizeMeetingPrompt(
   return [
     'You are a meeting-notes writer. Below is a transcript where each line is prefixed with [startMs] (milliseconds from the start) and the speaker.',
     '',
-    'LANGUAGE (most important rule): detect the language actually spoken in the transcript sentences and write EVERY text field — title, keyPoints and actionItems — ONLY in that language. If the participants speak Russian, write in Russian. Ignore any English words in the meeting title or borrowed jargon: match the language of the sentences, not of individual game/product terms. Do NOT translate to English.',
+    'LANGUAGE (most important rule): detect the language actually spoken in the transcript sentences and write EVERY text field — title, keyPoints, actionItems and questions — ONLY in that language. If the participants speak Russian, write in Russian. Ignore any English words in the meeting title or borrowed jargon: match the language of the sentences, not of individual game/product terms. Do NOT translate to English.',
     '',
     'SPEAKER NAMES: the "Speaker 0" / "Speaker 1" prefixes are internal IDs. NEVER put any speaker number in the output — not "Speaker 1", not «Участник 1», not «участник 0», not «первый участник». If the transcript reveals a person\'s name (someone is addressed or introduced by name), use that name. Otherwise refer to people without numbering them: «один из участников», «другой участник», «собеседник», «команда». Example: NOT «Участник 1 купил шпагу», but «Один из участников купил шпагу».',
     '',
@@ -89,6 +91,8 @@ export function buildSummarizeMeetingPrompt(
     '- Set atMs to the startMs of the line where the topic begins.',
     '',
     'actionItems — concrete tasks or follow-ups someone agreed to do. Short and imperative, in the transcript language. Set atMs and speakerIndex from the line where the task was raised; use null when unclear. Empty list if there are none.',
+    '',
+    QUESTIONS_RULE,
     '',
     `STYLE (overrides the length and tone guidance above): ${SUMMARY_STYLE_INSTRUCTIONS[style]}`,
     '',

@@ -1,10 +1,6 @@
 import { createSignal, onCleanup } from 'solid-js';
 
 import { AUDIO_PRESETS, VOLUME_DEFAULT } from '../config/playerConfig';
-import {
-  readAudioSettings,
-  writeAudioSettings,
-} from '../lib/audioSettingsStorage';
 import { createAudioChain } from '../lib/createAudioChain';
 import { AudioPreset } from '../types/AudioPreset';
 
@@ -13,11 +9,9 @@ export const useAudioProcessing = (
 ) => {
   let chain: ReturnType<typeof createAudioChain> | undefined;
 
-  const stored = readAudioSettings();
-
   const [volume, setVolumeValue] = createSignal(VOLUME_DEFAULT);
-  const [preset, setPresetValue] = createSignal(stored.preset);
-  const [isLeveling, setIsLeveling] = createSignal(stored.isLeveling);
+  const [preset, setPresetValue] = createSignal(AUDIO_PRESETS[0]);
+  const [isLeveling, setIsLeveling] = createSignal(false);
 
   const isChanged = () =>
     volume() !== VOLUME_DEFAULT ||
@@ -36,9 +30,6 @@ export const useAudioProcessing = (
     return chain;
   };
 
-  const persist = () =>
-    writeAudioSettings({ preset: preset(), isLeveling: isLeveling() });
-
   const applyChanges = () => {
     const active = ensureChain();
     active?.setVolume(volume());
@@ -54,13 +45,11 @@ export const useAudioProcessing = (
 
   const setPreset = (next: AudioPreset) => {
     setPresetValue(next);
-    persist();
     applyChanges();
   };
 
   const toggleLeveling = () => {
     setIsLeveling((enabled) => !enabled);
-    persist();
     applyChanges();
   };
 
@@ -68,7 +57,6 @@ export const useAudioProcessing = (
     setVolumeValue(VOLUME_DEFAULT);
     setPresetValue(AUDIO_PRESETS[0]);
     setIsLeveling(false);
-    persist();
     applyChanges();
   };
 

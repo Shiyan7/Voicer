@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ThinkingLevel } from '@google/genai';
 import { GeminiService } from '../../gemini/gemini.service';
 import { MeetingContentService } from '../../meetings/meeting-content.service';
 import {
@@ -34,21 +35,22 @@ export class MeetingQuestionsService {
   }
 
   private async generateAndSave(meetingId: string): Promise<string[]> {
-    try {
-      const segments = await this.content.getSegments(meetingId);
-      if (!segments.length) return [];
+    const segments = await this.content.getSegments(meetingId);
+    if (!segments.length) return [];
 
+    try {
       const parsed = await this.gemini.generateJson<{ questions?: string[] }>(
         buildMeetingQuestionsPrompt(segments),
         QUESTIONS_RESPONSE_SCHEMA,
         (generated) => Boolean(generated.questions?.length),
+        ThinkingLevel.LOW,
       );
       const suggestedQuestions = parsed.questions ?? [];
       await this.content.saveSuggestedQuestions(meetingId, suggestedQuestions);
       return suggestedQuestions;
-    } catch {
+    } catch (error) {
       this.logger.warn(`Failed to suggest questions for ${meetingId}`);
-      return [];
+      throw error;
     }
   }
 }

@@ -56,11 +56,11 @@ export const PRESENCE_Q = 0.7;
 export const TREBLE_HZ = 4000;
 
 export const LEVELING_COMPRESSOR = {
-  threshold: -28,
-  knee: 24,
-  ratio: 4,
-  attack: 0.005,
-  release: 0.2,
+  threshold: -40,
+  knee: 6,
+  ratio: 20,
+  attack: 0.003,
+  release: 0.25,
 };
 
-export const AUDIO_SETTINGS_STORAGE_KEY = 'voicer.player.audio-settings';
+export const LEVELING_MAKEUP_GAIN = 2;

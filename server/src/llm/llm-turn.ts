@@ -1,4 +1,4 @@
-interface LlmInlineImage {
+export interface LlmInlineImage {
   mimeType: string;
   data: string;
 }

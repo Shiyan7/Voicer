@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { createWriteStream } from 'fs';
-import { mkdir, rm, writeFile } from 'fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'fs/promises';
 import { basename, extname, join, resolve } from 'path';
 import { pipeline } from 'stream/promises';
 import { Injectable } from '@nestjs/common';
@@ -106,6 +106,10 @@ export class FileStorageService {
 
   resolveLocalPath(userId: string, fileUrl: string): string {
     return join(this.storageDir, userId, basename(fileUrl));
+  }
+
+  read(userId: string, fileUrl: string): Promise<Buffer> {
+    return readFile(this.resolveLocalPath(userId, fileUrl));
   }
 
   async remove(userId: string, fileUrl: string): Promise<void> {
