@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
+  ApiError,
   Content,
   FunctionCall,
   GenerateContentConfig,
@@ -12,7 +13,11 @@ import { LlmTool } from '../llm/llm-tool';
 import { LlmTurn } from '../llm/llm-turn';
 import { GeminiStreamOptions } from './gemini-stream-options';
 
-const MODEL = 'gemini-3-flash-preview';
+const MODELS = [
+  'gemini-3-flash-preview',
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+];
 
 @Injectable()
 export class GeminiService {
@@ -30,15 +35,17 @@ export class GeminiService {
     isUsable: (parsed: T) => boolean,
     thinkingLevel?: ThinkingLevel,
   ): Promise<T> {
-    const response = await this.ai.models.generateContent({
-      model: MODEL,
-      contents,
-      config: {
-        responseMimeType: 'application/json',
-        responseJsonSchema: schema,
-        ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }),
-      },
-    });
+    const response = await this.withFallback((model) =>
+      this.ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          responseMimeType: 'application/json',
+          responseJsonSchema: schema,
+          ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }),
+        },
+      }),
+    );
     const parsed = JSON.parse(response.text || '{}') as T;
     if (!isUsable(parsed)) throw new Error('Gemini returned empty output');
     return parsed;
@@ -82,11 +89,9 @@ export class GeminiService {
     config: GenerateContentConfig,
     onDelta: (delta: string) => Promise<void>,
   ): Promise<Part[]> {
-    const stream = await this.ai.models.generateContentStream({
-      model: MODEL,
-      contents,
-      config,
-    });
+    const stream = await this.withFallback((model) =>
+      this.ai.models.generateContentStream({ model, contents, config }),
+    );
 
     const parts: Part[] = [];
     for await (const chunk of stream) {
@@ -99,6 +104,18 @@ export class GeminiService {
       if (delta) await onDelta(delta);
     }
     return parts;
+  }
+
+  private async withFallback<T>(
+    request: (model: string) => Promise<T>,
+    [model, ...fallbacks] = MODELS,
+  ): Promise<T> {
+    try {
+      return await request(model);
+    } catch (error) {
+      if (!(error instanceof ApiError) || !fallbacks.length) throw error;
+      return this.withFallback(request, fallbacks);
+    }
   }
 
   private runTools(calls: FunctionCall[], tools: LlmTool[]): Promise<Part[]> {

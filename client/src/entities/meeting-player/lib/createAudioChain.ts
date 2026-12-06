@@ -4,6 +4,7 @@ import {
   HUM_NOTCH_HZ,
   HUM_NOTCH_Q,
   LEVELING_COMPRESSOR,
+  LEVELING_MAKEUP_GAIN,
   PRESENCE_HZ,
   PRESENCE_Q,
   TREBLE_HZ,
@@ -34,6 +35,7 @@ export const createAudioChain = (element: HTMLAudioElement) => {
     frequency: TREBLE_HZ,
   });
   const compressor = new DynamicsCompressorNode(context, LEVELING_COMPRESSOR);
+  const makeup = new GainNode(context, { gain: LEVELING_MAKEUP_GAIN });
   const gain = context.createGain();
 
   [...highpasses, ...humNotches, presence, treble].reduce<AudioNode>(
@@ -41,7 +43,7 @@ export const createAudioChain = (element: HTMLAudioElement) => {
     source,
   );
   treble.connect(gain);
-  compressor.connect(gain);
+  compressor.connect(makeup).connect(gain);
   gain.connect(context.destination);
 
   const setVolume = (percent: number) => {
