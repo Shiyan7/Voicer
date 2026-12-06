@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
-  ApiError,
   Content,
   FunctionCall,
   GenerateContentConfig,
@@ -113,7 +112,8 @@ export class GeminiService {
     try {
       return await request(model);
     } catch (error) {
-      if (!(error instanceof ApiError) || !fallbacks.length) throw error;
+      const isAborted = error instanceof Error && error.name === 'AbortError';
+      if (isAborted || !fallbacks.length) throw error;
       return this.withFallback(request, fallbacks);
     }
   }
