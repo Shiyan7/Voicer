@@ -54,10 +54,8 @@ export const useMeetingChat = (deps: MeetingChatDeps) => {
     return getPanelPlacement(point, bounds);
   };
 
-  const hasSuggestions = () =>
+  const showSuggestions = () =>
     isSuggestionsLoading() || suggestedQuestions().length > 0;
-
-  const showSuggestions = () => !chat.hasMessages() && hasSuggestions();
 
   const showAnsweringBadge = () => chat.isAnswering() && !isOpen();
 
