@@ -11,6 +11,7 @@ import { McpServerFactory } from './mcp-server.factory';
 import { McpAgentSessionsService } from './mcp-agent-sessions.service';
 import { McpSessionTokensService } from './mcp-session-tokens.service';
 import { GetMeetingTool } from './tools/get-meeting.tool';
+import { GetScreenshotsTool } from './tools/get-screenshots.tool';
 import { GetTranscriptTool } from './tools/get-transcript.tool';
 import { ListActionItemsTool } from './tools/list-action-items.tool';
 import { ListMeetingsTool } from './tools/list-meetings.tool';
@@ -34,6 +35,7 @@ import { SearchMeetingsTool } from './tools/search-meetings.tool';
     ListMeetingsTool,
     GetMeetingTool,
     GetTranscriptTool,
+    GetScreenshotsTool,
     ListActionItemsTool,
   ],
   exports: [McpAgentSessionsService],
