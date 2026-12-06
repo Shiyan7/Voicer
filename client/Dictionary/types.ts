@@ -60,7 +60,6 @@ export type ChatMessageOutput = {
   id: Scalars['ID']['output'];
   isFailed: Scalars['Boolean']['output'];
   isStreaming: Scalars['Boolean']['output'];
-  isViewingScreen: Scalars['Boolean']['output'];
   role: ChatRole;
   threadId: Scalars['ID']['output'];
 };

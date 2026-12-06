@@ -10,6 +10,5 @@ export const toPendingMessage = (question: string): ChatMessageOutput => ({
   followUps: [],
   isStreaming: false,
   isFailed: false,
-  isViewingScreen: false,
   createdAt: '',
 });

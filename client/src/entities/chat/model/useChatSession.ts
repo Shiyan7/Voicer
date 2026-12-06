@@ -22,7 +22,6 @@ export const useChatSession = (deps: ChatSessionDeps) => {
     isLoading: chat.isLoading,
     followUps: chat.followUps,
     isThinking: chat.isThinking,
-    isViewingScreen: chat.isViewingScreen,
     isAnswering: chat.isAnswering,
     draft: chat.draft,
     setDraft: chat.setDraft,

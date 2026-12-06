@@ -38,7 +38,6 @@ type ChatMessageOutput {
   id: ID!
   isFailed: Boolean!
   isStreaming: Boolean!
-  isViewingScreen: Boolean!
   role: ChatRole!
   threadId: ID!
 }

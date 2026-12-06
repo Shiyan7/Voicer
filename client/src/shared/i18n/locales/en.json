@@ -182,7 +182,6 @@
     "clear": "Clear chat",
     "send": "Send",
     "thinking": "Thinking…",
-    "viewing_screen": "Looking at screenshots…",
     "failed": "Couldn't answer",
     "retry": "Retry",
     "retry_error": "Couldn't retry the answer",

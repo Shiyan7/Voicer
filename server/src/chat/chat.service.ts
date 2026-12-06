@@ -13,7 +13,6 @@ import { requireText } from '../common/require-text';
 import { LlmTurn } from '../llm/llm-turn';
 import { PUB_SUB } from '../pubsub/pubsub.module';
 import { topic } from '../pubsub/topic';
-import { ChatAnswerRequest } from './answer/chat-answer-request';
 import { ChatResponder } from './answer/chat-responder';
 import { ArchiveChatResponder } from './archive/archive-chat.responder';
 import { ChatMessageEntity } from './chat-message.entity';
@@ -174,7 +173,12 @@ export class ChatService implements OnApplicationBootstrap {
     signal: AbortSignal,
   ): Promise<void> {
     const reply = await this.responderFor(thread)
-      .reply({ thread, turns, signal, ...this.replyHandlers(message, signal) })
+      .reply({
+        thread,
+        turns,
+        signal,
+        onPartial: (content) => this.publishPartial(message, content, signal),
+      })
       .catch((error: unknown) => {
         if (!signal.aborted) this.logFailure(thread.id, error);
         return null;
@@ -186,20 +190,6 @@ export class ChatService implements OnApplicationBootstrap {
     message.isFailed = !message.content;
     await this.messagesRepository.save(message);
     await this.publish(message, false);
-  }
-
-  private replyHandlers(
-    message: ChatMessageEntity,
-    signal: AbortSignal,
-  ): Pick<ChatAnswerRequest, 'onPartial' | 'onScreenView'> {
-    let partial = '';
-    return {
-      onPartial: (content) => {
-        partial = content;
-        return this.publishPartial(message, content, signal);
-      },
-      onScreenView: () => this.publishPartial(message, partial, signal, true),
-    };
   }
 
   private responderFor(thread: ChatThreadEntity): ChatResponder {
@@ -253,19 +243,17 @@ export class ChatService implements OnApplicationBootstrap {
     message: ChatMessageEntity,
     content: string,
     signal: AbortSignal,
-    isViewingScreen = false,
   ): Promise<void> {
     if (signal.aborted) return;
-    await this.publish({ ...message, content }, true, isViewingScreen);
+    await this.publish({ ...message, content }, true);
   }
 
   private async publish(
     message: ChatMessageEntity,
     isStreaming: boolean,
-    isViewingScreen = false,
   ): Promise<void> {
     await this.pubSub.publish(chatMessageTopic(message.threadId), {
-      chatMessage: toChatMessageOutput(message, isStreaming, isViewingScreen),
+      chatMessage: toChatMessageOutput(message, isStreaming),
     });
   }
 
